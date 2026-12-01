@@ -5,9 +5,6 @@ on:
     - cron: '17 3 * * *'
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 concurrency:
   group: publish-ctlog
   cancel-in-progress: false
@@ -15,6 +12,8 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -56,6 +55,18 @@ jobs:
             --output "$RUNNER_TEMP/ct_log_list.cnf"
           cmp publish/ct_log_list.cnf "$RUNNER_TEMP/ct_log_list.cnf"
 
+      - name: Prepare GitHub Pages artifact
+        run: |
+          set -euo pipefail
+          cp site/index.html publish/index.html
+          cp ctloglist-signing-key.pem publish/ctloglist-signing-key.pem
+          touch publish/.nojekyll
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: publish
+
       - name: Publish stable release assets
         env:
           GH_TOKEN: ${{ github.token }}
@@ -70,3 +81,17 @@ jobs:
             publish/log_list.json publish/log_list.sig \
             publish/ct_log_list.cnf publish/policy-report.json \
             ctloglist-signing-key.pem
+
+  deploy-pages:
+    needs: publish
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

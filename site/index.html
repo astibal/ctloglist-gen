@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CT log-list bundle</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { max-width: 760px; margin: 3rem auto; padding: 0 1.25rem; font: 16px/1.55 system-ui, sans-serif; }
+    code, pre { font-family: ui-monospace, monospace; }
+    pre { overflow-x: auto; padding: 1rem; background: #2222; border-radius: .4rem; }
+    li { margin: .4rem 0; }
+  </style>
+</head>
+<body>
+  <h1>Signed CT log-list bundle</h1>
+  <p>
+    This bundle is derived from the Apple Certificate Transparency log program,
+    cross-checked against Cloudflare Radar, and regenerated daily.
+  </p>
+
+  <h2>Files</h2>
+  <ul>
+    <li><a href="log_list.json">log_list.json</a> - selected logs and provenance</li>
+    <li><a href="log_list.sig">log_list.sig</a> - detached RSA/SHA-256 signature</li>
+    <li><a href="ct_log_list.cnf">ct_log_list.cnf</a> - OpenSSL CT log configuration</li>
+    <li><a href="policy-report.json">policy-report.json</a> - policy and cross-check report</li>
+    <li><a href="ctloglist-signing-key.pem">ctloglist-signing-key.pem</a> - public verification key</li>
+  </ul>
+
+  <h2>Verify</h2>
+  <pre>openssl dgst -sha256 \
+  -verify ctloglist-signing-key.pem \
+  -signature log_list.sig \
+  log_list.json</pre>
+  <p>
+    Pin the verification key independently. Do not establish trust by downloading
+    the key from the same location as the signed files.
+  </p>
+
+  <p><a href="https://github.com/astibal/ctloglist-gen">Source and documentation</a></p>
+</body>
+</html>
